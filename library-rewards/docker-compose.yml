@@ -1,0 +1,74 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: library-db
+    env_file: .env
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - library-net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  server-py:
+    build: ./server-py
+    container_name: library-server-py
+    env_file: .env
+    environment:
+      DB_HOST: db
+      MY_USERS: student_py,student_py2
+      PORT: 5002
+    ports:
+      - "5002:5002/udp"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - library-net
+
+  client-py:
+    build: ./client-py
+    container_name: library-client-py
+    environment:
+      SERVER_HOST: server-py
+      SERVER_PORT: 5002
+      STUDENT: student_py
+    depends_on:
+      - server-py
+    networks:
+      - library-net
+
+  server-c:
+    build: ./server-c
+    container_name: library-server-c
+    env_file: .env
+    environment:
+      DB_HOST: db
+      MY_USERS: student_c,student_c2
+      PORT: 5001
+    ports:
+      - "5001:5001/tcp"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - library-net
+
+  client-c:
+    build: ./client-c
+    container_name: library-client-c
+    environment:
+      SERVER_HOST: server-c
+      SERVER_PORT: 5001
+      STUDENT: student_c
+    depends_on:
+      - server-c
+    networks:
+      - library-net
+
+networks:
+  library-net:
+    driver: bridge
