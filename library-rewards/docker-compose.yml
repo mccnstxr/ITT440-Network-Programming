@@ -31,7 +31,7 @@ services:
 
   client-py:
     build: ./client-py
-    container_name: library-client-py
+    profiles: ["client"]
     environment:
       SERVER_HOST: server-py
       SERVER_PORT: 5002
@@ -59,7 +59,7 @@ services:
 
   client-c:
     build: ./client-c
-    container_name: library-client-c
+    profiles: ["client"]
     environment:
       SERVER_HOST: server-c
       SERVER_PORT: 5001

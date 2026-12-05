@@ -4,6 +4,7 @@ USE library;
 CREATE TABLE IF NOT EXISTS user_scores (
   user           VARCHAR(30) PRIMARY KEY,
   points         INT NOT NULL DEFAULT 0,
+  in_library     TINYINT(1) NOT NULL DEFAULT 0,
   datetime_stamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                  ON UPDATE CURRENT_TIMESTAMP
 );
